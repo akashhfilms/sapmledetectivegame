@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Midnight Case - Detective Game</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top, rgba(102, 76, 255, 0.25), transparent 30%),
+        linear-gradient(135deg, #070814, #101322 45%, #050509);
+      color: #f4f4f5;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: min(1180px, 94%);
+      margin: auto;
+      padding: 24px 0 60px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .brand h1 {
+      font-size: clamp(28px, 5vw, 56px);
+      letter-spacing: -1px;
+      line-height: 1;
+    }
+
+    .brand p {
+      margin-top: 10px;
+      color: #b8bac7;
+      font-size: 15px;
+      max-width: 700px;
+    }
+
+    .badge {
+      padding: 10px 14px;
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      color: #d6d7ff;
+      white-space: nowrap;
+      box-shadow: 0 10px 35px rgba(0,0,0,.25);
+    }
+
+    .hero {
+      position: relative;
+      padding: 24px;
+      border-radius: 28px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E");
+      box-shadow: 0 30px 80px rgba(0,0,0,0.38);
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: -80px auto auto -80px;
+      width: 280px;
+      height: 280px;
+      background: rgba(120, 90, 255, 0.25);
+      filter: blur(60px);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .case-card h2 {
+      font-size: clamp(24px, 4vw, 38px);
+      margin-bottom: 12px;
+    }
+
+    .case-card p {
+      color: #d4d5df;
+      line-height: 1.7;
+      font-size: 16px;
+    }
+
+    .stats {
+      display: grid;
+      gap: 12px;
+    }
+
+    .stat-box {
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(5,6,12,0.55);
+      border: 1px solid rgba(255,255,255,0.11);
+    }
+
+    .stat-box span {
+      display: block;
+      color: #a9abc0;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .stat-box strong {
+      font-size: 26px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      color: #fff;
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.13);
+      padding: 11px 15px;
+      border-radius: 999px;
+      transition: .2s ease;
+      font-weight: 700;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      background: rgba(255,255,255,0.17);
+    }
+
+    button.active {
+      background: linear-gradient(135deg, #7868ff, #c05cff);
+      border-color: transparent;
+      box-shadow: 0 10px 30px rgba(120,104,255,.25);
+    }
+
+    button.danger {
+      background: linear-gradient(135deg, #ff4d6d, #b5179e);
+      border-color: transparent;
+    }
+
+    button.gold {
+      background: linear-gradient(135deg, #f5b942, #f97316);
+      border-color: transparent;
+      color: #19120a;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.07);
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: 0 18px 55px rgba(0,0,0,0.22);
+    }
+
+    .panel h3 {
+      font-size: 23px;
+      margin-bottom: 10px;
+    }
+
+    .location-desc {
+      color: #c7c9d7;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .clue-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .clue {
+      position: relative;
+      padding: 16px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.11);
+      background: rgba(0,0,0,0.24);
+      transition: .2s ease;
+    }
+
+    .clue:hover {
+      transform: translateY(-2px);
+      background: rgba(255,255,255,0.10);
+    }
+
+    .clue.locked {
+      opacity: .52;
+      filter: grayscale(.4);
+    }
+
+    .clue-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .clue-title strong {
+      font-size: 16px;
+    }
+
+    .pill {
+      font-size: 12px;
+      color: #d8d9ff;
+      background: rgba(120,104,255,.22);
+      padding: 6px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .clue p {
+      color: #c9cbd8;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    .side-panel {
+      position: sticky;
+      top: 16px;
+    }
+
+    .notebook {
+      display: grid;
+      gap: 10px;
+      max-height: 410px;
+      overflow: auto;
+      padding-right: 5px;
+    }
+
+    .note {
+      border-radius: 16px;
+      padding: 12px;
+      background: rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.10);
+      color: #d6d7e3;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .empty {
+      color: #9497aa;
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 12px;
+      background: rgba(0,0,0,0.2);
+      border-radius: 16px;
+    }
+
+    .suspect-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 12px;
+    }
+
+    .suspect {
+      padding: 16px;
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,0.11);
+      background: rgba(0,0,0,0.23);
+    }
+
+    .suspect h4 {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .suspect small {
+      color: #aeb1c5;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .suspect p {
+      color: #d1d3df;
+      line-height: 1.5;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .interview {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.08);
+      color: #f0f0ff;
+      line-height: 1.5;
+      font-size: 14px;
+      display: none;
+    }
+
+    .interview.show {
+      display: block;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      background: rgba(15,17,30,.95);
+      border: 1px solid rgba(255,255,255,.15);
+      box-shadow: 0 20px 60px rgba(0,0,0,.4);
+      padding: 14px 18px;
+      border-radius: 18px;
+      color: #fff;
+      z-index: 20;
+      transition: .25s ease;
+      width: min(520px, 92%);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      padding: 16px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      width: min(680px, 100%);
+      background: #101322;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: 0 35px 120px rgba(0,0,0,.55);
+    }
+
+    .modal h2 {
+      margin-bottom: 12px;
+      font-size: 30px;
+    }
+
+    .modal p {
+      color: #d1d3df;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .accuse-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .footer {
+      margin-top: 26px;
+      color: #8f92a8;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    @media (max-width: 850px) {
+      header {
+        display: block;
+      }
+
+      .badge {
+        display: inline-block;
+        margin-top: 14px;
+      }
+
+      .hero-grid,
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .side-panel {
+        position: static;
+      }
+
+      .suspect-grid,
+      .accuse-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>Midnight Case</h1>
+        <p>A short detective mystery game. Search rooms, collect clues, interrogate suspects, and accuse the real thief.</p>
+      </div>
+      <div class="badge">Detective Web Game</div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div class="case-card">
+          <h2>The Vanishing Sapphire</h2>
+          <p>
+            At 11:45 PM, during a storm, the legendary Blue Sapphire vanished from Ravenwood Mansion.
+            The doors were locked. The guests were inside. One suspect is lying.
+          </p>
+          <div class="action-row">
+            <button class="gold" onclick="openAccuse()">Accuse Suspect</button>
+            <button onclick="showHint()">Get Hint</button>
+            <button class="danger" onclick="resetGame()">Restart Case</button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat-box">
+            <span>Clues Collected</span>
+            <strong id="clueCount">0 / 6</strong>
+          </div>
+          <div class="stat-box">
+            <span>Current Location</span>
+            <strong id="currentLocationName">Grand Lobby</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="tabs" id="locationTabs"></div>
+
+    <main class="main-grid">
+      <section class="panel">
+        <h3 id="locationTitle">Grand Lobby</h3>
+        <p class="location-desc" id="locationDesc"></p>
+        <div class="clue-grid" id="clueGrid"></div>
+      </section>
+
+      <aside class="panel side-panel">
+        <h3>Detective Notebook</h3>
+        <div class="notebook" id="notebook"></div>
+      </aside>
+    </main>
+
+    <section class="panel" style="margin-top: 18px;">
+      <h3>Suspects</h3>
+      <p class="location-desc">
+        Interrogate everyone. Their lies will become clearer when you collect enough evidence.
+      </p>
+      <div class="suspect-grid" id="suspectGrid"></div>
+    </section>
+
+    <p class="footer">Made for GitHub Pages • Pure HTML CSS JS • No extra setup needed</p>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="modal-backdrop" id="accuseModal">
+    <div class="modal">
+      <h2>Final Accusation</h2>
+      <p>
+        Choose carefully. A detective should accuse only when the evidence is strong.
+        Collect at least 5 clues before making the final call.
+      </p>
+      <div class="accuse-grid" id="accuseGrid"></div>
+      <div class="action-row">
+        <button onclick="closeAccuse()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const locations = [
+      {
+        id: "lobby",
+        name: "Grand Lobby",
+        desc: "The mansion entrance is silent. Rain hits the stained-glass windows. A broken clock ticks without moving.",
+        unlockAt: 0,
+        clues: [
+          {
+            id: "clock",
+            title: "Stopped Clock",
+            text: "The lobby clock stopped at exactly 11:47 PM. Someone may have cut the power during the theft."
+          }
+        ]
+      },
+      {
+        id: "study",
+        name: "Old Study",
+        desc: "A dim room filled with books, legal papers, and an expensive wooden desk.",
+        unlockAt: 1,
+        clues: [
+          {
+            id: "note",
+            title: "Torn Note",
+            text: "A torn note says: “V.R. took the spare master key at 11:30.”"
+          }
+        ]
+      },
+      {
+        id: "gallery",
+        name: "Sapphire Gallery",
+        desc: "The jewel display room. The glass case is open, but not broken.",
+        unlockAt: 2,
+        clues: [
+          {
+            id: "case",
+            title: "Unlocked Glass Case",
+            text: "The display case was opened with a master key. There are no signs of forced entry."
+          }
+        ]
+      },
+      {
+        id: "garden",
+        name: "Rain Garden",
+        desc: "Muddy footprints cross the garden path and lead back toward the gallery window.",
+        unlockAt: 3,
+        clues: [
+          {
+            id: "mud",
+            title: "Muddy Boot Print",
+            text: "The mud pattern matches the heavy boots worn by the night guard."
+          }
+        ]
+      },
+      {
+        id: "kitchen",
+        name: "Kitchen",
+        desc: "The kitchen smells faintly of smoke. Someone tried to burn something in the stove.",
+        unlockAt: 4,
+        clues: [
+          {
+            id: "glove",
+            title: "Burnt Black Glove",
+            text: "A burnt glove contains a tiny blue stone dust mark, likely from the sapphire case."
+          }
+        ]
+      },
+      {
+        id: "cellar",
+        name: "Hidden Cellar",
+        desc: "Behind a wine shelf, you find a narrow staircase going down into the old cellar.",
+        unlockAt: 5,
+        clues: [
+          {
+            id: "filmcan",
+            title: "Film Canister",
+            text: "Inside an old film canister labelled “Victor”, you find a hidden blue sapphire."
+          }
+        ]
+      }
+    ];
+
+    const suspects = [
+      {
+        id: "aarav",
+        name: "Aarav Sen",
+        role: "Museum Curator",
+        bio: "He wanted the sapphire for an upcoming exhibition, but he had no access to the master key.",
+        interview: "Aarav says he was in the study verifying old documents. His story is boring, but stable."
+      },
+      {
+        id: "meera",
+        name: "Meera Das",
+        role: "Violinist",
+        bio: "She performed during dinner and left early after an argument with the family.",
+        interview: "Meera says she was packing her violin at 11:45 PM. Two guests heard her playing softly."
+      },
+      {
+        id: "victor",
+        name: "Victor Roy",
+        role: "Night Guard",
+        bio: "He had access to the master key and security controls. He says he never entered the gallery.",
+        interview: "Victor claims he was guarding the main gate from 11:30 PM to midnight. But the evidence keeps pointing toward him."
+      },
+      {
+        id: "ishita",
+        name: "Ishita Rao",
+        role: "Mansion Heiress",
+        bio: "She owns the mansion and had financial problems, but the jewel was insured under her name.",
+        interview: "Ishita says she was on a phone call in her room. The housemaid confirms hearing her voice."
+      }
+    ];
+
+    let gameState = {
+      currentLocation: "lobby",
+      collected: []
+    };
+
+    function saveGame() {
+      localStorage.setItem("midnightCaseSave", JSON.stringify(gameState));
+    }
+
+    function loadGame() {
+      const saved = localStorage.getItem("midnightCaseSave");
+      if (saved) {
+        gameState = JSON.parse(saved);
+      }
+    }
+
+    function clueTotal() {
+      return locations.reduce((sum, loc) => sum + loc.clues.length, 0);
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function renderLocations() {
+      const tabs = document.getElementById("locationTabs");
+      tabs.innerHTML = "";
+
+      locations.forEach(loc => {
+        const unlocked = gameState.collected.length >= loc.unlockAt;
+        const btn = document.createElement("button");
+        btn.textContent = unlocked ? loc.name : `Locked • ${loc.name}`;
+        btn.className = gameState.currentLocation === loc.id ? "active" : "";
+        btn.onclick = () => {
+          if (!unlocked) {
+            showToast(`Collect ${loc.unlockAt} clue(s) to unlock ${loc.name}.`);
+            return;
+          }
+          gameState.currentLocation = loc.id;
+          saveGame();
+          render();
+        };
+        tabs.appendChild(btn);
+      });
+    }
+
+    function renderCurrentLocation() {
+      const loc = locations.find(l => l.id === gameState.currentLocation);
+
+      document.getElementById("locationTitle").textContent = loc.name;
+      document.getElementById("currentLocationName").textContent = loc.name;
+      document.getElementById("locationDesc").textContent = loc.desc;
+
+      const grid = document.getElementById("clueGrid");
+      grid.innerHTML = "";
+
+      loc.clues.forEach(clue => {
+        const collected = gameState.collected.includes(clue.id);
+
+        const div = document.createElement("div");
+        div.className = "clue";
+        div.innerHTML = `
+          <div class="clue-title">
+            <strong>${clue.title}</strong>
+            <span class="pill">${collected ? "Collected" : "New Clue"}</span>
+          </div>
+          <p>${clue.text}</p>
+        `;
+
+        div.onclick = () => collectClue(clue.id);
+        grid.appendChild(div);
+      });
+    }
+
+    function collectClue(clueId) {
+      if (gameState.collected.includes(clueId)) {
+        showToast("Already added to notebook.");
+        return;
+      }
+
+      gameState.collected.push(clueId);
+      saveGame();
+      showToast("New clue added to your detective notebook.");
+      render();
+    }
+
+    function renderNotebook() {
+      const notebook = document.getElementById("notebook");
+      notebook.innerHTML = "";
+
+      document.getElementById("clueCount").textContent = `${gameState.collected.length} / ${clueTotal()}`;
+
+      if (gameState.collected.length === 0) {
+        notebook.innerHTML = `<div class="empty">No clues yet. Start investigating the mansion.</div>`;
+        return;
+      }
+
+      gameState.collected.forEach(id => {
+        let foundClue = null;
+
+        locations.forEach(loc => {
+          loc.clues.forEach(clue => {
+            if (clue.id === id) {
+              foundClue = clue;
+            }
+          });
+        });
+
+        const note = document.createElement("div");
+        note.className = "note";
+        note.innerHTML = `<strong>${foundClue.title}</strong><br>${foundClue.text}`;
+        notebook.appendChild(note);
+      });
+    }
+
+    function renderSuspects() {
+      const grid = document.getElementById("suspectGrid");
+      grid.innerHTML = "";
+
+      suspects.forEach(s => {
+        const div = document.createElement("div");
+        div.className = "suspect";
+        div.innerHTML = `
+          <h4>${s.name}</h4>
+          <small>${s.role}</small>
+          <p>${s.bio}</p>
+          <button onclick="toggleInterview('${s.id}')">Interrogate</button>
+          <div class="interview" id="interview-${s.id}">
+            ${getInterviewText(s)}
+          </div>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    function getInterviewText(suspect) {
+      if (suspect.id !== "victor") {
+        return suspect.interview;
+      }
+
+      let extra = "";
+
+      if (gameState.collected.includes("note")) {
+        extra += "<br><br><strong>Contradiction:</strong> The torn note says V.R. took the spare master key.";
+      }
+
+      if (gameState.collected.includes("mud")) {
+        extra += "<br><br><strong>Contradiction:</strong> The muddy boot print matches the night guard's boots.";
+      }
+
+      if (gameState.collected.includes("filmcan")) {
+        extra += "<br><br><strong>Major Evidence:</strong> The sapphire was hidden in a canister labelled Victor.";
+      }
+
+      return suspect.interview + extra;
+    }
+
+    function toggleInterview(id) {
+      const box = document.getElementById(`interview-${id}`);
+      box.classList.toggle("show");
+    }
+
+    function showHint() {
+      const count = gameState.collected.length;
+
+      if (count === 0) {
+        showToast("Start from the Grand Lobby. The stopped clock is important.");
+      } else if (count <= 2) {
+        showToast("Look for who had access to the master key.");
+      } else if (count <= 4) {
+        showToast("The thief moved through the garden during the rain.");
+      } else {
+        showToast("One suspect's initials and job both match the strongest evidence.");
+      }
+    }
+
+    function openAccuse() {
+      const modal = document.getElementById("accuseModal");
+      const grid = document.getElementById("accuseGrid");
+      grid.innerHTML = "";
+
+      suspects.forEach(s => {
+        const btn = document.createElement("button");
+        btn.textContent = `${s.name} — ${s.role}`;
+        btn.onclick = () => makeAccusation(s.id);
+        grid.appendChild(btn);
+      });
+
+      modal.classList.add("show");
+    }
+
+    function closeAccuse() {
+      document.getElementById("accuseModal").classList.remove("show");
+    }
+
+    function makeAccusation(id) {
+      if (gameState.collected.length < 5) {
+        showToast("You need stronger evidence. Collect at least 5 clues first.");
+        return;
+      }
+
+      if (id === "victor") {
+        closeAccuse();
+        document.body.innerHTML = `
+          <div class="app">
+            <section class="hero" style="margin-top: 40px;">
+              <div class="case-card">
+                <h1 style="font-size: clamp(36px, 7vw, 70px); margin-bottom: 16px;">Case Solved</h1>
+                <p style="font-size: 18px;">
+                  Victor Roy, the night guard, stole the Blue Sapphire. He used the master key,
+                  cut the power, crossed the rain garden, and hid the jewel in the cellar.
+                </p>
+                <p style="font-size: 18px; margin-top: 12px;">
+                  Your evidence exposed his lie. The mansion can finally sleep.
+                </p>
+                <div class="action-row">
+                  <button class="gold" onclick="localStorage.removeItem('midnightCaseSave'); location.reload();">
+                    Play Again
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+        `;
+      } else {
+        showToast("Wrong accusation. That suspect has weak evidence against them.");
+      }
+    }
+
+    function resetGame() {
+      localStorage.removeItem("midnightCaseSave");
+      gameState = {
+        currentLocation: "lobby",
+        collected: []
+      };
+      render();
+      showToast("Case restarted.");
+    }
+
+    function render() {
+      renderLocations();
+      renderCurrentLocation();
+      renderNotebook();
+      renderSuspects();
+    }
+
+    loadGame();
+    render();
+  </script>
+</body>
+</html>
